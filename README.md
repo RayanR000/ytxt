@@ -2,7 +2,7 @@
 
 **Local-first, privacy-focused transcription CLI.** 
 
-`ytxt` is a developer-centric tool for transcribing audio from YouTube, web URLs, or local files. It bridges the gap between `yt-dlp` and `faster-whisper`, providing a seamless, automated pipeline that runs entirely on your machine.
+`ytxt` is a developer-centric tool for transcribing audio from YouTube, web URLs, or local files. It bridges the gap between `yt-dlp` and local speech models (`faster-whisper`, plus Parakeet on Apple Silicon), providing a seamless, automated pipeline that runs entirely on your machine.
 
 [![PyPI version](https://badge.fury.io/py/ytxt.svg)](https://badge.fury.io/py/ytxt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -10,7 +10,7 @@
 ## Why ytxt?
 
 - **Zero-Cloud Privacy:** No data leaves your machine. Perfect for sensitive meetings or private research.
-- **High Performance:** Powered by `faster-whisper` (CTranslate2), which is up to 4x faster than OpenAI's original implementation.
+- **High Performance:** On Apple Silicon, English audio runs on the GPU with NVIDIA's Parakeet (via `parakeet-mlx`). Everything else uses `faster-whisper` (CTranslate2). The first Parakeet run downloads its model, about 2.5 GB.
 - **Battery Included:** Handles downloading, audio extraction (`ffmpeg`), and transcription in one command.
 - **Smart Caching:** Avoid redundant computations. `ytxt` hashes inputs to skip re-transcribing files you've already processed.
 - **Universal:** Supports [1,000+ sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) including **YouTube, Spotify (Podcasts), and SoundCloud** via `yt-dlp`.
@@ -78,7 +78,9 @@ for segment in transcript:
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
-| `--model` | Whisper model size (`tiny`, `base`, `small`, `medium`, `large-v3`) | `base` |
+| `--engine` | `auto`, `parakeet` (Apple Silicon, English only) or `whisper` | `auto` |
+| `--model` | Whisper model size (`tiny`, `base`, `small`, `medium`, `large-v3`). In `auto`, setting it selects Whisper | `base` |
+| `--device` | Whisper device (`auto`, `cpu`, `cuda`). In `auto`, setting it selects Whisper | `auto` |
 | `--format` | Output format (`text`, `markdown`, `srt`, `json`) | `text` |
 | `--timestamps` | Include timestamps in text/markdown output | `False` |
 | `--no-cache` | Force re-transcription by ignoring cache | `False` |
