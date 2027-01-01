@@ -67,8 +67,11 @@ def main():
             print(f"Downloading audio from {args.url}...", file=sys.stderr)
             audio_file = download_audio(args.url)
             print("Transcribing...", file=sys.stderr)
-            transcript = transcribe_audio(audio_file, args.model, args.device, args.engine)
-            write_cache(cache_key, transcript)
+            info = {}
+            transcript = transcribe_audio(audio_file, args.model, args.device, args.engine, info)
+            # Don't cache a fallback, so a later run can use Parakeet
+            if not info.get("fallback"):
+                write_cache(cache_key, transcript)
             # Cleanup temp file
             if audio_file.exists():
                 audio_file.unlink()

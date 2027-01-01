@@ -40,7 +40,8 @@ def resolve_engine(audio_path: Path, engine: str = "auto",
     return "parakeet" if is_english(audio_path) else "whisper"
 
 def transcribe_audio(audio_path: Path, model_size: Optional[str] = None,
-                     device: str = "auto", engine: str = "auto") -> List[Dict]:
+                     device: str = "auto", engine: str = "auto",
+                     info: Optional[Dict] = None) -> List[Dict]:
     """
     Transcribes audio using Parakeet (Apple Silicon, English) or faster-whisper.
 
@@ -49,11 +50,22 @@ def transcribe_audio(audio_path: Path, model_size: Optional[str] = None,
         model_size: Whisper model size (e.g., 'base', 'medium', 'large-v3').
         device: Device for Whisper ('cpu', 'cuda', 'auto').
         engine: 'auto', 'parakeet' or 'whisper'.
+        info: If given, info['fallback'] is set when auto mode had to
+            fall back to Whisper because of an error.
     """
-    engine = resolve_engine(audio_path, engine, model_size, device)
-    print(f"Engine: {engine}", file=sys.stderr)
-    if engine == "parakeet":
-        return _transcribe_parakeet(audio_path)
+    try:
+        chosen = resolve_engine(audio_path, engine, model_size, device)
+        print(f"Engine: {chosen}", file=sys.stderr)
+        if chosen == "parakeet":
+            return _transcribe_parakeet(audio_path)
+    except Exception as e:
+        # An explicit --engine parakeet should fail loudly
+        if engine != "auto":
+            raise
+        print(f"Warning: Parakeet unavailable ({type(e).__name__}: {e}). "
+              "Using Whisper.", file=sys.stderr)
+        if info is not None:
+            info["fallback"] = True
     return _transcribe_whisper(audio_path, model_size or "base", device)
 
 def _transcribe_parakeet(audio_path: Path) -> List[Dict]:

@@ -10,7 +10,7 @@
 ## Why ytxt?
 
 - **Zero-Cloud Privacy:** No data leaves your machine. Perfect for sensitive meetings or private research.
-- **High Performance:** On Apple Silicon, English audio runs on the GPU with NVIDIA's Parakeet (via `parakeet-mlx`). Everything else uses `faster-whisper` (CTranslate2). The first Parakeet run downloads its model, about 2.5 GB.
+- **High Performance:** On Apple Silicon, English audio runs on the GPU with NVIDIA's Parakeet (via `parakeet-mlx`). Everything else uses `faster-whisper` (CTranslate2). The first Parakeet run downloads its model, about 2.5 GB. If Parakeet can't load in `auto` mode, `ytxt` warns and uses Whisper.
 - **Battery Included:** Handles downloading, audio extraction (`ffmpeg`), and transcription in one command.
 - **Smart Caching:** Avoid redundant computations. `ytxt` hashes inputs to skip re-transcribing files you've already processed.
 - **Universal:** Supports [1,000+ sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) including **YouTube, Spotify (Podcasts), and SoundCloud** via `yt-dlp`.
